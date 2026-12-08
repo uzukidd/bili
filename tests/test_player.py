@@ -559,6 +559,28 @@ class WindowTests(unittest.TestCase):
         self.window.next(automatic=True)
         self.assertEqual(played[-1], tracks[-1].id)
 
+    def test_previous_wraps_at_start_only_in_queue_loop_mode(self):
+        tracks = self.tracks()
+        self.window._append_tracks(tracks)
+        with patch.object(self.window, "play_item") as play:
+            self.window.current_id = tracks[0].id
+            for mode, expected in ((0, 0), (1, len(tracks) - 1), (2, 0)):
+                with self.subTest(mode=mode):
+                    self.window.mode.setCurrentIndex(mode)
+                    self.window.previous()
+                    play.assert_called_once_with(self.window.queue.item(expected))
+                    play.reset_mock()
+
+            self.window.mode.setCurrentIndex(1)
+            self.window.current_id = tracks[1].id
+            self.window.previous()
+            play.assert_called_once_with(self.window.queue.item(0))
+            play.reset_mock()
+
+            self.window.current_id = None
+            self.window.previous()
+            play.assert_called_once_with(self.window.queue.item(0))
+
     def test_album_dialog_and_search(self):
         dialog = EntryDialog(self.window, LibraryEntry("Album", BV, "album"))
         self.assertFalse(dialog.page_input.isEnabled())

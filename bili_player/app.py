@@ -2370,11 +2370,17 @@ class MainWindow(QMainWindow):
                      if self.queue.item(i).data(Qt.ItemDataRole.UserRole).id == identity), None)
 
     def previous(self):
-        if self.mode.currentIndex() == 3:
+        count = self.queue.count()
+        if not count:
+            return
+        mode = self.mode.currentIndex()
+        if mode == 3:
             identity = self.shuffle_order.previous([t.id for t in self._tracks()], self.current_id)
             self.play_item(self._queue_item_for_id(identity))
         else:
-            self.play_item(self.queue.item(max(0, self._current_row() - 1)))
+            row = self._current_row()
+            previous_row = count - 1 if mode == 1 and row == 0 else max(0, row - 1)
+            self.play_item(self.queue.item(previous_row))
 
     def next(self, _checked=False, automatic=False):
         count = self.queue.count()
